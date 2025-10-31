@@ -15,6 +15,9 @@ use tufty::entry;
 // GPIO traits
 use embedded_hal::digital::{OutputPin, PinState};
 
+// PWM duty cycles
+use embedded_hal::pwm::SetDutyCycle;
+
 // Ensure we halt the program on panic (if we don't mention this crate it won't
 // be linked)
 use panic_halt as _;
@@ -85,11 +88,16 @@ fn main() -> ! {
 
     let mut delay = cortex_m::delay::Delay::new(cp.SYST, clocks.system_clock.get_freq().to_Hz());
 
+    let mut pwm_slices = hal::pwm::Slices::new(pac.PWM, &mut pac.RESETS);
+    let pwm = &mut pwm_slices.pwm1;
+    pwm.set_ph_correct();
+    pwm.enable();
+    let lcd_backlight = &mut pwm.channel_a;
+    lcd_backlight.output_to(pins.lcd_backlight);
+
     // Set the LED to be an output
     let mut led_pin = pins.led.into_push_pull_output();
 
-    pins.lcd_backlight
-        .into_push_pull_output_in_state(PinState::High);
     pins.lcd_rd.into_push_pull_output_in_state(PinState::High);
 
     let display_data = {
@@ -139,12 +147,12 @@ fn main() -> ! {
 
     // Blink the LED at 1 Hz
     loop {
-        // LED on, and wait for 15000ms
         led_pin.set_high().unwrap();
-        timer.delay_ms(15000);
+        lcd_backlight.set_duty_cycle_percent(25).unwrap();
+        timer.delay_ms(5000);
 
-        // LED off, and wait for 15000ms
         led_pin.set_low().unwrap();
-        timer.delay_ms(15000);
+        lcd_backlight.set_duty_cycle_percent(100).unwrap();
+        timer.delay_ms(5000);
     }
 }
