@@ -1,0 +1,17 @@
+[package]
+name = "rbbdg"
+version = "0.1.0"
+edition = "2021"
+homepage = "https://github.com/rubyroobs/rbbdg"
+description = "pimoroni tufty 2040 badge firmware based on ruby.sh"
+license = "MIT"
+repository = "https://github.com/rubyroobs/rbbdg.git"
+
+[dependencies]
+cortex-m = "0.7.7"
+cortex-m-rt = "0.7.3"
+embedded-graphics = "0.7.1"
+embedded-hal = "1.0.0"
+panic-halt= "0.2.0"
+pimoroni-tufty2040 = "0.1.0"
+st7789 = "0.6.1"
